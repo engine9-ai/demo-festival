@@ -4,6 +4,7 @@ import { showAdmin, showVip, widgetUser } from "../lib/session";
 import { BROWSER_CORE, LOGIN_FIELDS } from "../lib/engine9";
 import { LOGIN_PROVIDERS, SIGN_IN_BRAND } from "../lib/brand";
 import { ADMIN_SEGMENT_ID, ROLE_REGISTRY, VIP_SEGMENT_ID } from "../lib/roles";
+import FeedbackPanel from "../components/FeedbackPanel.astro";
 
 interface Props {
   title: string;
@@ -84,6 +85,9 @@ const navLinks = [
     <main>
       <slot />
     </main>
+
+    {/* Report a problem, for Admins: sent to Folio through /admin/feedback. */}
+    {showAdmin(session) && <FeedbackPanel />}
 
     <footer class="site-footer">
       <p>Solstice Wave Festival · Crescent Bay Waterfront · July 18–19, 2026</p>

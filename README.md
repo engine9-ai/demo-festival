@@ -113,6 +113,27 @@ secret yourself; core refuses one that is not 64 random hex characters.
 `DELEGATE_URL` is `https://delegate.network`. The redirect callback is
 core's `/api/auth/callback` (`response_mode=query`).
 
+### Report a problem (Folio)
+
+Admins see a **Report a problem** button on every page. It opens a side panel: Design (graphics, images, colours,
+layout) or Function (something doesn't work), and what's wrong. The report goes to engine9's Folio as a new request,
+with the page address and screen size. This is the way to send reports from any site to Folio:
+
+```
+browser ──(your own session)──▶ POST /admin/feedback ──(portal key)──▶ Folio POST /feedback
+```
+
+- The page posts to this site's own route, `src/pages/admin/feedback.ts`. It is under `/admin`, so the middleware's
+  `requireRole` lets only Admins in. The route names the reporter from the verified session, never from what the
+  page sends, and only takes reports about this site's own pages.
+- `src/lib/feedbackReport.ts` adds the portal key and sends the report to Folio's fixed address. The key never
+  reaches a page; Folio refuses a request that comes from a browser.
+- Settings, both Worker secrets so neither is in this repository: `FOLIO_FEEDBACK_KEY` (made on Folio's
+  `/keys` page, for the folders the reports go into) and `FOLIO_FEEDBACK_FOLDER`. Without them the panel says
+  reporting is not set up.
+
+Anyone can make themselves Admin on this demo (`/choose-role`), so give its key a test folder only.
+
 ## How it's put together
 
 ```

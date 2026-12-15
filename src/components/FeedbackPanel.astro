@@ -1,0 +1,122 @@
+---
+/**
+ * Report a problem: a button and side panel on every page, shown to Admins. It posts to this site's own
+ * /admin/feedback (src/pages/admin/feedback.ts), which checks the person, adds the Folio portal key and sends the
+ * report on. Nothing here holds a key or talks to Folio. Showing it is display only: the route decides access.
+ */
+---
+
+<button type="button" class="fb-open" aria-controls="fb-panel" aria-expanded="false" data-fb-open>Report a problem</button>
+<aside id="fb-panel" class="fb-panel" role="dialog" aria-modal="false" aria-labelledby="fb-title" hidden>
+  <header class="fb-head">
+    <h2 id="fb-title">Report a problem</h2>
+    <button type="button" class="fb-close" aria-label="Close" data-fb-close>×</button>
+  </header>
+  <form class="fb-form" data-fb-form>
+    <fieldset>
+      <legend>What kind?</legend>
+      <label><input type="radio" name="kind" value="design" required /> <span><b>Design</b> graphics, images, colours, layout</span></label>
+      <label><input type="radio" name="kind" value="function" /> <span><b>Function</b> something doesn't work</span></label>
+    </fieldset>
+    <label class="fb-text">What's wrong on this page?
+      <textarea name="text" rows="6" maxlength="10000" required placeholder="The Buy button overlaps the price on my phone."></textarea>
+    </label>
+    <p class="fb-note">Sent with this page's address and your screen size.</p>
+    <button type="submit" class="btn btn-primary" data-fb-send>Send</button>
+    <p class="fb-status" role="status" data-fb-status></p>
+  </form>
+</aside>
+
+<script>
+  const openBtn = document.querySelector<HTMLButtonElement>("[data-fb-open]");
+  const panel = document.getElementById("fb-panel");
+  const form = document.querySelector<HTMLFormElement>("[data-fb-form]");
+  const send = document.querySelector<HTMLButtonElement>("[data-fb-send]");
+  const note = document.querySelector<HTMLElement>("[data-fb-status]");
+
+  if (openBtn && panel && form && send && note) {
+    const show = (open: boolean) => {
+      panel.hidden = !open;
+      openBtn.setAttribute("aria-expanded", String(open));
+      if (open) form.querySelector<HTMLInputElement>("input[name=kind]")?.focus();
+      else openBtn.focus();
+    };
+    openBtn.addEventListener("click", () => show(Boolean(panel.hidden)));
+    panel.querySelector("[data-fb-close]")?.addEventListener("click", () => show(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !panel.hidden) show(false);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      // One click, one report: Send stays off until the answer comes back.
+      send.disabled = true;
+      note.textContent = "Sending…";
+      note.className = "fb-status";
+      const data = new FormData(form);
+      try {
+        const res = await fetch("/admin/feedback", {
+          method: "POST",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({
+            kind: data.get("kind"),
+            text: data.get("text"),
+            page_url: location.href,
+            viewport: `${window.innerWidth}x${window.innerHeight}`,
+          }),
+        });
+        const out = (await res.json().catch(() => ({}))) as { url?: string; message?: string };
+        if (!res.ok) throw new Error(out.message || `The site answered ${res.status}.`);
+        form.reset();
+        note.className = "fb-status ok";
+        note.textContent = "Thanks, it's filed. ";
+        if (out.url) {
+          const a = document.createElement("a");
+          a.href = out.url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = "Open it in Folio";
+          note.appendChild(a);
+        }
+      } catch (err) {
+        note.className = "fb-status err";
+        note.textContent = err instanceof Error ? err.message : "That didn't work. Try again.";
+      } finally {
+        send.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .fb-open {
+    position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 50;
+    border: 1px solid var(--border); border-radius: 999px; padding: 0.6rem 1rem;
+    background: var(--surface-2); color: var(--text); font: inherit; font-weight: 700; font-size: 0.9rem;
+    cursor: pointer; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+  .fb-open:hover, .fb-open[aria-expanded="true"] { border-color: var(--admin); color: var(--admin); }
+  .fb-panel {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(380px, 100vw);
+    background: var(--surface); border-left: 1px solid var(--border); padding: 1.25rem;
+    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.45); overflow-y: auto;
+  }
+  .fb-panel[hidden] { display: none; }
+  .fb-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .fb-head h2 { margin: 0; font-size: 1.15rem; }
+  .fb-close { background: none; border: 0; color: var(--muted); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+  .fb-close:hover { color: var(--text); }
+  .fb-form fieldset { border: 0; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; }
+  .fb-form legend { font-weight: 700; margin-bottom: 0.4rem; }
+  .fb-form fieldset label { display: flex; gap: 0.5rem; align-items: baseline; color: var(--muted); }
+  .fb-form fieldset b { color: var(--text); }
+  .fb-text { display: grid; gap: 0.4rem; font-weight: 700; }
+  .fb-text textarea {
+    font: inherit; font-weight: 400; color: var(--text); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem; resize: vertical;
+  }
+  .fb-note { color: var(--muted); font-size: 0.85rem; margin: 0.5rem 0 1rem; }
+  .fb-status { min-height: 1.4em; margin: 0.75rem 0 0; font-size: 0.9rem; }
+  .fb-status.ok { color: var(--admin); }
+  .fb-status.err { color: #fda4af; }
+</style>
