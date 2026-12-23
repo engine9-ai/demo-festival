@@ -5,7 +5,7 @@ import { createPluginRegistry } from "@engine9/core/pluginRegistry";
 import { REQUIRED_PLUGINS } from "@engine9/core/requiredPlugins";
 import { SqlApiKeyStore } from "@engine9/core/auth";
 import { createDelegateAuth } from "@engine9/core/auth/delegate";
-import { BatchLogger } from "@engine9/core/logging";
+import { BatchLogger, r2Sink } from "@engine9/core/logging";
 import { createApi } from "@engine9/core/api";
 import { LOGIN_PROVIDERS, SIGN_IN_BRAND } from "./brand";
 
@@ -168,10 +168,16 @@ export function createEngine9Api() {
   const logger = new BatchLogger({
     sink: (records: unknown[]) => console.log("engine9-modifications", JSON.stringify(records)),
   });
+  // Schema, plugin, key, and role changes: their own log, never mixed with
+  // people data. Without the bucket (local dev) they go to the Worker log.
+  const audit = env.AUDIT_BUCKET
+    ? new BatchLogger({ sink: r2Sink(env.AUDIT_BUCKET, { prefix: "audit" }) })
+    : undefined;
   return createApi({
     worker,
     keyStore,
     logger,
+    audit,
     delegateAuth: delegateAuth(),
     // The Worker's env, so GET /api/admin/status can check which secrets are set.
     environment: env as unknown as Record<string, unknown>,

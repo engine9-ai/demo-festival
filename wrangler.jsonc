@@ -41,6 +41,8 @@
     "directory": "./dist",
   },
   "routes": [{ "pattern": "festival.engine9.ai", "custom_domain": true }],
+  // engine9's audit log: schema, plugin, key, and role changes.
+  "r2_buckets": [{ "binding": "AUDIT_BUCKET", "bucket_name": "festival-audit" }],
   // Primary data store. Locally this is a plain SQLite file under
   // .wrangler/state/v3/d1 (used by both `astro dev` and `wrangler dev`).
   // In production it is a Cloudflare D1 database -- see Cloudflare.md for
