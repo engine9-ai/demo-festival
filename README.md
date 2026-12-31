@@ -7,7 +7,7 @@ customers. They all need the same parts, so engine9 supplies them:
 [published tables](https://github.com/engine9-ai/schemas) for people and what
 they do, a signup API, duplicate matching, admin roles, and optional login
 through [Delegate](https://delegate.network). Your data lives in a database
-you own. Add [plugins](https://engine9.ai/marketplace) for payment processing,
+you own. Add [plugins](https://engine9.io/marketplace) for payment processing,
 email delivery, SMS, advertising, advocacy, and more when you need them, and
 spend your time on the part only you can build.
 
