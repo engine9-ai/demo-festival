@@ -1,5 +1,18 @@
 # Solstice Wave Festival — permission-levels demo
 
+engine9 is a common standard, with
+[open-source code](https://github.com/engine9-ai/core) behind it, for building
+platforms around people: organizers and their supporters, companies and their
+customers. They all need the same parts, so engine9 supplies them:
+[published tables](https://github.com/engine9-ai/schemas) for people and what
+they do, a signup API, duplicate matching, admin roles, and optional login
+through [Delegate](https://delegate.network). Your data lives in a database
+you own. Add [plugins](https://engine9.ai/marketplace) for payment processing,
+email delivery, SMS, advertising, advocacy, and more when you need them, and
+spend your time on the part only you can build.
+
+## About this demo
+
 A small festival website demonstrating **server-side permission gating** on a
 public site: anonymous visitors see the lineup, schedule, and ticket prices;
 VIPs get a members-only lounge page; admins get a management interface. Built
